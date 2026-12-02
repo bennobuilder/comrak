@@ -343,3 +343,130 @@ fn sourcepos_unclosed_ends_with_its_contents() {
         ])
     );
 }
+
+#[test]
+fn require_name_opener() {
+    html_opts!(
+        [
+            extension.block_directive,
+            extension.block_directive_require_name
+        ],
+        concat!(":::note Day 1: arrival at 10:30\n", "Paragraph\n", ":::\n"),
+        concat!(
+            "<div class=\"note Day 1: arrival at 10:30\">\n",
+            "<p>Paragraph</p>\n",
+            "</div>\n",
+        ),
+    );
+
+    html_opts!(
+        [
+            extension.block_directive,
+            extension.block_directive_require_name
+        ],
+        concat!("::: note\n", "Paragraph\n", ":::\n"),
+        concat!("<div class=\"note\">\n", "<p>Paragraph</p>\n", "</div>\n"),
+    );
+
+    html_opts!(
+        [
+            extension.block_directive,
+            extension.block_directive_require_name
+        ],
+        concat!(":::\tnote\n", "Paragraph\n", ":::\n"),
+        concat!("<div class=\"note\">\n", "<p>Paragraph</p>\n", "</div>\n"),
+    );
+
+    html_opts!(
+        [
+            extension.block_directive,
+            extension.block_directive_require_name
+        ],
+        concat!(":::note\r\n", "Paragraph\r\n", ":::   \r\n", "After\r\n"),
+        concat!(
+            "<div class=\"note\">\n",
+            "<p>Paragraph</p>\n",
+            "</div>\n",
+            "<p>After</p>\n",
+        ),
+    );
+
+    html_opts!(
+        [
+            extension.block_directive,
+            extension.block_directive_require_name
+        ],
+        ":::note",
+        concat!("<div class=\"note\">\n", "</div>\n"),
+    );
+}
+
+#[test]
+fn require_name_unnamed_fence() {
+    html_opts!(
+        [
+            extension.block_directive,
+            extension.block_directive_require_name
+        ],
+        concat!(
+            "A paragraph.\n",
+            ":::\n",
+            "\n",
+            ":::\n",
+            "\n",
+            "::: 1\n",
+            "\n",
+            ":::é\n",
+            "\n",
+            "::: {.warning}\n",
+            "\n",
+            ":::{note}\n"
+        ),
+        concat!(
+            "<p>A paragraph.\n",
+            ":::</p>\n",
+            "<p>:::</p>\n",
+            "<p>::: 1</p>\n",
+            "<p>:::é</p>\n",
+            "<p>::: {.warning}</p>\n",
+            "<p>:::{note}</p>\n",
+        ),
+    );
+
+    html_opts!(
+        [
+            extension.block_directive,
+            extension.block_directive_require_name
+        ],
+        concat!("::::note\n", "Inside\n", ":::\n", "::::\n", ":::\n"),
+        concat!(
+            "<div class=\"note\">\n",
+            "<p>Inside\n",
+            ":::</p>\n",
+            "</div>\n",
+            "<p>:::</p>\n",
+        ),
+    );
+}
+
+#[test]
+fn sourcepos_require_name_in_blockquote() {
+    assert_ast_match!(
+        [
+            extension.block_directive,
+            extension.block_directive_require_name
+        ],
+        "> :::note x:y\n"
+        "> a\n"
+        "> :::\n",
+        (document (1:1-3:5) [
+            (block_quote (1:1-3:5) [
+                (block_directive (1:3-3:5) [
+                    (paragraph (2:3-2:3) [
+                        (text (2:3-2:3) "a")
+                    ])
+                ])
+            ])
+        ])
+    );
+}

@@ -1,6 +1,7 @@
 ---
 title: Block directives
 draft: true
+extensions: [block-directive, block-directive-require-name]
 ---
 
 ```````````````````````````````` example -e block-directive
@@ -103,4 +104,43 @@ Paragraph
 <p>Paragraph</p>
 </div>
 </div>
+````````````````````````````````
+
+## Requiring a name
+
+`block-directive-require-name` needs `block-directive`.  With it, a directive opens only on three or more colons followed, after optional spaces or tabs, by an ASCII letter:
+
+```````````````````````````````` example -e block-directive -e block-directive-require-name
+::: note
+A paragraph.
+:::
+.
+<div class="note">
+<p>A paragraph.</p>
+</div>
+````````````````````````````````
+
+A run of colons that closes nothing stays text, instead of opening a directive that runs to the end of its parent:
+
+```````````````````````````````` example -e block-directive -e block-directive-require-name
+A paragraph.
+
+:::
+
+Another paragraph.
+.
+<p>A paragraph.</p>
+<p>:::</p>
+<p>Another paragraph.</p>
+````````````````````````````````
+
+So does an opening line without a name, such as attributes alone:
+
+```````````````````````````````` example -e block-directive -e block-directive-require-name
+::: {.warning}
+
+A paragraph.
+.
+<p>::: {.warning}</p>
+<p>A paragraph.</p>
 ````````````````````````````````

@@ -175,6 +175,7 @@ pub enum Extension {
     Insert,
     PhoenixHeex,
     BlockDirective,
+    BlockDirectiveRequireName,
     HeaderAttributes,
     FencedCodeAttributes,
     InlineCodeAttributes,
@@ -251,6 +252,7 @@ impl OptionArgs {
             .insert(ext(Extension::Insert))
             .phoenix_heex(ext(Extension::PhoenixHeex))
             .block_directive(ext(Extension::BlockDirective))
+            .block_directive_require_name(ext(Extension::BlockDirectiveRequireName))
             .header_attributes(ext(Extension::HeaderAttributes))
             .fenced_code_attributes(ext(Extension::FencedCodeAttributes))
             .inline_code_attributes(ext(Extension::InlineCodeAttributes))

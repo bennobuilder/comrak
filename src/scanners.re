@@ -78,6 +78,17 @@ pub fn open_block_directive_fence(s: &str) -> Option<usize> {
 */
 }
 
+pub fn open_named_block_directive_fence(s: &str) -> Option<usize> {
+    let mut cursor = 0;
+    let mut marker = 0;
+    let mut ctxmarker = 0;
+    let len = s.len();
+/*!re2c
+    [:]{3,} / [ \t]*[A-Za-z] { return Some(cursor); }
+    * { return None; }
+*/
+}
+
 pub fn close_block_directive_fence(s: &str) -> Option<usize> {
     let mut cursor = 0;
     let mut marker = 0;

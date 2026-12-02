@@ -1123,10 +1123,12 @@ where
     }
 
     fn detect_block_directive(&self, line: &str) -> Option<usize> {
-        if self.options.extension.block_directive {
-            scanners::open_block_directive_fence(&line[self.first_nonspace..])
-        } else {
+        if !self.options.extension.block_directive {
             None
+        } else if self.options.extension.block_directive_require_name {
+            scanners::open_named_block_directive_fence(&line[self.first_nonspace..])
+        } else {
+            scanners::open_block_directive_fence(&line[self.first_nonspace..])
         }
     }
 

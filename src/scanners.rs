@@ -145,6 +145,160 @@ pub fn open_block_directive_fence(s: &str) -> Option<usize> {
     }
 }
 
+pub fn open_named_block_directive_fence(s: &str) -> Option<usize> {
+    let mut cursor = 0;
+    let mut marker = 0;
+    let mut ctxmarker = 0;
+    let len = s.len();
+
+    {
+        #[allow(unused_assignments)]
+        let mut yych: u8 = 0;
+        let mut yystate: usize = 0;
+        'yyl: loop {
+            match yystate {
+                0 => {
+                    yych = unsafe {
+                        if cursor < len {
+                            *s.as_bytes().get_unchecked(cursor)
+                        } else {
+                            255
+                        }
+                    };
+                    cursor += 1;
+                    match yych {
+                        0x3A => {
+                            yystate = 3;
+                            continue 'yyl;
+                        }
+                        _ => {
+                            yystate = 1;
+                            continue 'yyl;
+                        }
+                    }
+                }
+                1 => {
+                    yystate = 2;
+                    continue 'yyl;
+                }
+                2 => {
+                    return None;
+                }
+                3 => {
+                    marker = cursor;
+                    yych = unsafe {
+                        if cursor < len {
+                            *s.as_bytes().get_unchecked(cursor)
+                        } else {
+                            255
+                        }
+                    };
+                    match yych {
+                        0x3A => {
+                            cursor += 1;
+                            yystate = 4;
+                            continue 'yyl;
+                        }
+                        _ => {
+                            yystate = 2;
+                            continue 'yyl;
+                        }
+                    }
+                }
+                4 => {
+                    yych = unsafe {
+                        if cursor < len {
+                            *s.as_bytes().get_unchecked(cursor)
+                        } else {
+                            255
+                        }
+                    };
+                    match yych {
+                        0x3A => {
+                            cursor += 1;
+                            yystate = 6;
+                            continue 'yyl;
+                        }
+                        _ => {
+                            yystate = 5;
+                            continue 'yyl;
+                        }
+                    }
+                }
+                5 => {
+                    cursor = marker;
+                    yystate = 2;
+                    continue 'yyl;
+                }
+                6 => {
+                    yych = unsafe {
+                        if cursor < len {
+                            *s.as_bytes().get_unchecked(cursor)
+                        } else {
+                            255
+                        }
+                    };
+                    match yych {
+                        0x09 | 0x20 => {
+                            ctxmarker = cursor;
+                            cursor += 1;
+                            yystate = 7;
+                            continue 'yyl;
+                        }
+                        0x3A => {
+                            cursor += 1;
+                            yystate = 6;
+                            continue 'yyl;
+                        }
+                        0x41..=0x5A | 0x61..=0x7A => {
+                            ctxmarker = cursor;
+                            cursor += 1;
+                            yystate = 8;
+                            continue 'yyl;
+                        }
+                        _ => {
+                            yystate = 5;
+                            continue 'yyl;
+                        }
+                    }
+                }
+                7 => {
+                    yych = unsafe {
+                        if cursor < len {
+                            *s.as_bytes().get_unchecked(cursor)
+                        } else {
+                            255
+                        }
+                    };
+                    match yych {
+                        0x09 | 0x20 => {
+                            cursor += 1;
+                            yystate = 7;
+                            continue 'yyl;
+                        }
+                        0x41..=0x5A | 0x61..=0x7A => {
+                            cursor += 1;
+                            yystate = 8;
+                            continue 'yyl;
+                        }
+                        _ => {
+                            yystate = 5;
+                            continue 'yyl;
+                        }
+                    }
+                }
+                8 => {
+                    cursor = ctxmarker;
+                    {
+                        return Some(cursor);
+                    }
+                }
+                _ => panic!("internal lexer error"),
+            }
+        }
+    }
+}
+
 pub fn close_block_directive_fence(s: &str) -> Option<usize> {
     let mut cursor = 0;
     let mut marker = 0;

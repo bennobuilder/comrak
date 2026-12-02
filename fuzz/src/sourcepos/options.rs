@@ -51,6 +51,10 @@ pub const TOGGLES: &[Toggle] = &[
     ("insert", |o| o.extension.insert = true),
     ("phoenix_heex", |o| o.extension.phoenix_heex = true),
     ("block_directive", |o| o.extension.block_directive = true),
+    ("block_directive_require_name", |o| {
+        o.extension.block_directive = true;
+        o.extension.block_directive_require_name = true;
+    }),
     ("header_attributes", |o| {
         o.extension.header_attributes = true
     }),

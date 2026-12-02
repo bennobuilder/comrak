@@ -752,6 +752,33 @@ pub struct Extension<'c> {
     #[cfg_attr(feature = "bon", builder(default))]
     pub block_directive: bool,
 
+    /// Requires a name on a block directive's opening line.
+    ///
+    /// This option requires [`block_directive`](Self::block_directive) to also
+    /// be enabled.  A directive opens only on three or more colons followed,
+    /// after optional spaces or tabs, by an ASCII letter.  Any other run of
+    /// colons that closes nothing, such as a stray `:::` or `::: {.warning}`,
+    /// stays text.
+    ///
+    /// ```md
+    /// :::note
+    /// A paragraph.
+    /// :::
+    /// :::
+    /// ```
+    ///
+    /// ```rust
+    /// # use comrak::{markdown_to_html, Options};
+    /// let mut options = Options::default();
+    /// options.extension.block_directive = true;
+    /// options.extension.block_directive_require_name = true;
+    ///
+    /// assert_eq!(markdown_to_html(":::note\nA paragraph.\n:::\n:::\n", &options),
+    ///            "<div class=\"note\">\n<p>A paragraph.</p>\n</div>\n<p>:::</p>\n");
+    /// ```
+    #[cfg_attr(feature = "bon", builder(default))]
+    pub block_directive_require_name: bool,
+
     /// Parse attributes in setext and ATX headers.
     /// ```rust
     /// # use comrak::{parse_document, Arena, Options, nodes::NodeValue};

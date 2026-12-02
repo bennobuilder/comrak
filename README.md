@@ -141,8 +141,8 @@ Options:
           math-dollars-block, math-latex, math-code, wikilinks-title-after-pipe,
           wikilinks-title-before-pipe, underline, subscript, spoiler, greentext, ofm-comments,
           ofm-block-ids, alerts, ofm-callouts, cjk-friendly-emphasis, subtext, highlight, insert,
-          phoenix-heex, block-directive, header-attributes, fenced-code-attributes,
-          inline-code-attributes, link-attributes]
+          phoenix-heex, block-directive, block-directive-require-name, header-attributes,
+          fenced-code-attributes, inline-code-attributes, link-attributes]
 
       --width <WIDTH>
           Specify wrap width for output CommonMark, or '0' to disable wrapping
